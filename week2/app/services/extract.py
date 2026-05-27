@@ -1,14 +1,26 @@
 from __future__ import annotations
 
-import os
 import re
 from typing import List
-import json
-from typing import Any
-from ollama import chat
-from dotenv import load_dotenv
 
-load_dotenv()
+from ollama import chat
+from pydantic import BaseModel
+
+from ..config import DEFAULT_OLLAMA_MODEL, get_settings
+
+# LLM extraction: requires `ollama serve` and a pulled model (default: llama3.2:3b).
+# Generated: system prompt for Ollama structured action-item extraction (Exercise 1).
+LLM_SYSTEM_PROMPT = """You extract actionable tasks from meeting notes or free-form text.
+Return one discrete task per item, phrased as a concise imperative (e.g. "Set up database").
+Strip list markers, checkboxes, and prefixes like todo:/action:/next: from each item.
+Ignore narrative or non-actionable sentences. Return JSON only."""
+
+
+class ActionItemsResponse(BaseModel):
+    """Structured output schema for Ollama (JSON object with items array)."""
+
+    items: list[str]
+
 
 BULLET_PREFIX_PATTERN = re.compile(r"^\s*([-*•]|\d+\.)\s+")
 KEYWORD_PREFIXES = (
@@ -87,3 +99,38 @@ def _looks_imperative(sentence: str) -> bool:
         "investigate",
     }
     return first.lower() in imperative_starters
+
+
+def _deduplicate_items(items: List[str]) -> List[str]:
+    seen: set[str] = set()
+    unique: List[str] = []
+    for item in items:
+        lowered = item.lower()
+        if lowered in seen:
+            continue
+        seen.add(lowered)
+        unique.append(item)
+    return unique
+
+
+def extract_action_items_llm(text: str) -> List[str]:
+    """Extract action items using Ollama with structured JSON output (Exercise 1)."""
+    if not text.strip():
+        return []
+
+    response = chat(
+        model=get_settings().ollama_model,
+        messages=[
+            {"role": "system", "content": LLM_SYSTEM_PROMPT},
+            {
+                "role": "user",
+                "content": f"Extract action items from these notes:\n\n{text}",
+            },
+        ],
+        format=ActionItemsResponse.model_json_schema(),
+        options={"temperature": 0},
+    )
+
+    parsed = ActionItemsResponse.model_validate_json(response.message.content)
+    cleaned = [item.strip() for item in parsed.items if item.strip()]
+    return _deduplicate_items(cleaned)

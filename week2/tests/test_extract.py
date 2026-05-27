@@ -4,12 +4,17 @@ from unittest.mock import patch
 
 import pytest
 
+from ..app.config import DEFAULT_OLLAMA_MODEL, get_settings
 from ..app.services import extract as extract_module
-from ..app.services.extract import (
-    DEFAULT_OLLAMA_MODEL,
-    extract_action_items,
-    extract_action_items_llm,
-)
+from ..app.services.extract import extract_action_items, extract_action_items_llm
+
+
+@pytest.fixture(autouse=True)
+def _clear_settings_cache():
+    """Reset the cached Settings so env var changes are visible per test."""
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 def test_extract_bullets_and_checkboxes():
