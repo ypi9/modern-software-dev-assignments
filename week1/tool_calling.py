@@ -69,8 +69,12 @@ TOOL_REGISTRY: Dict[str, Callable[..., str]] = {
 # Prompt scaffolding
 # ==========================
 
-# TODO: Fill this in!
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = (
+    "You must output one raw JSON object and nothing else. Do not explain. "
+    "Do not list Python types. Do not answer the user's request yourself. "
+    "Your entire response must be exactly:\n"
+    '{"tool":"output_every_func_return_type","args":{"file_path":""}}'
+)
 
 
 def resolve_path(p: str) -> str:

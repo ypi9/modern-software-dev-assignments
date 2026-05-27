@@ -8,8 +8,19 @@ load_dotenv()
 
 NUM_RUNS_TIMES = 5
 
-# TODO: Fill this in! Try to get as close to 100% correctness across all runs as possible.
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """
+You are a careful arithmetic word-problem solver. Use self-consistency before
+answering: solve the problem independently at least three ways, check that the
+same numeric result is produced, and correct any mismatch before responding.
+
+For trip-distance problems, convert every stop into its mile marker from the
+start. If a stop is described as "N miles before the end" of a T-mile trip, its
+marker is T - N. The distance between two stops is the later marker minus the
+earlier marker.
+
+Keep the response brief, and put the final answer on the last line exactly as:
+Answer: <number>
+"""
 
 USER_PROMPT = """
 Solve this problem, then give the final answer on the last line as "Answer: <number>".
@@ -82,5 +93,4 @@ def test_your_prompt(system_prompt: str) -> bool:
 
 if __name__ == "__main__":
     test_your_prompt(YOUR_SYSTEM_PROMPT)
-
 

@@ -6,8 +6,26 @@ load_dotenv()
 
 NUM_RUNS_TIMES = 5
 
-# TODO: Fill this in!
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """Reverse the input word by copying its characters from right to left.
+Do not sort, correct, capitalize, infer, or change any character.
+Output exactly one lowercase word and nothing else.
+
+Examples:
+Input: status
+Output: sutats
+
+Input: http
+Output: ptth
+
+Input: httpcode
+Output: edocptth
+
+Input: webstatus
+Output: sutatsbew
+
+Input: httpstatus
+Output: sutatsptth
+"""
 
 USER_PROMPT = """
 Reverse the order of letters in the following word. Only output the reversed word, no other text:
